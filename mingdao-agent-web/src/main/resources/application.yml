@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mingdao-agent
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:./data/agent;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# 明道云 Agent 配置
+mingdao:
+  agent:
+    base-url: https://your-instance.mingdaoyun.cn
+    api-token: ${MINGDAO_API_TOKEN:}
+    connect-timeout: 10
+    read-timeout: 30
+    max-retries: 3
+    h2-data-path: ./data/agent
+    mcp-enabled: true
+    mcp-port: 3000
+
+# SpringDoc 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.mingdao.agent: DEBUG
+    org.springframework: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ./logs/agent.log
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
