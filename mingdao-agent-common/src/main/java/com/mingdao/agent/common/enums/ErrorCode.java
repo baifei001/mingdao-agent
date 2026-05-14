@@ -19,6 +19,7 @@ public enum ErrorCode {
     MCP_EXECUTION_ERROR(3002, "MCP tool execution error"),
     CREDENTIAL_NOT_FOUND(4001, "credential not found"),
     CREDENTIAL_DECRYPT_FAILED(4002, "credential decryption failed"),
+    CREDENTIAL_ERROR(4003, "credential error"),
     MINGDAO_API_ERROR(5001, "Mingdao API call error"),
     MINGDAO_API_AUTH_FAILED(5002, "Mingdao API authentication failed"),
     MINGDAO_API_RATE_LIMIT(5003, "Mingdao API rate limit exceeded"),

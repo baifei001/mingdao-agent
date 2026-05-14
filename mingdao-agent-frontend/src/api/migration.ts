@@ -75,12 +75,12 @@ export interface MigrationHistory {
   createdAt: string
 }
 
-export function analyzeSource(request: MigrationRequest) {
-  return request.post<any, { code: number; data: MigrationPlan }>('/migration/analyze', request)
+export function analyzeSource(data: MigrationRequest) {
+  return request.post<any, { code: number; data: MigrationPlan }>('/migration/analyze', data)
 }
 
-export function getFieldMapping(request: MigrationRequest) {
-  return request.post<any, { code: number; data: TableMapping[] }>('/migration/field-mapping', request)
+export function getFieldMapping(data: MigrationRequest) {
+  return request.post<any, { code: number; data: TableMapping[] }>('/migration/field-mapping', data)
 }
 
 export function executeMigration(data: any) {

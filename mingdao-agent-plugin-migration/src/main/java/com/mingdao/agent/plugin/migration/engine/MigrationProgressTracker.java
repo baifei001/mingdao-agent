@@ -74,6 +74,29 @@ public class MigrationProgressTracker {
     }
 
     /**
+     * 推送日志通知
+     */
+    public void notifyLog(Long taskId, String message) {
+        SseEmitter emitter = emitters.get(taskId);
+        if (emitter != null) {
+            try {
+                Map<String, Object> data = Map.of(
+                        "taskId", taskId,
+                        "type", "log",
+                        "message", message,
+                        "timestamp", System.currentTimeMillis()
+                );
+                emitter.send(SseEmitter.event()
+                        .name("log")
+                        .data(data));
+            } catch (Exception e) {
+                log.warn("推送日志失败: taskId={}", taskId, e);
+                emitters.remove(taskId);
+            }
+        }
+    }
+
+    /**
      * 通知任务失败
      */
     public void notifyError(Long taskId, String message) {
