@@ -3,10 +3,10 @@ package com.mingdao.agent.web.controller;
 import com.mingdao.agent.common.dto.ApiResponse;
 import com.mingdao.agent.common.enums.ErrorCode;
 import com.mingdao.agent.common.exception.MingdaoApiException;
-import com.mingdao.agent.core.api.endpoint.AppApi;
+import com.mingdao.agent.core.api.MingdaoApiClientFactory;
+import com.mingdao.agent.core.api.MingdaoApiCall;
 import com.mingdao.agent.core.credential.Credential;
 import com.mingdao.agent.core.credential.CredentialManager;
-import com.mingdao.agent.core.config.MingdaoAgentProperties;
 import com.mingdao.agent.core.field.FieldTypeRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +25,7 @@ public class SetupController {
     private CredentialManager credentialManager;
 
     @Autowired
-    private AppApi appApi;
+    private MingdaoApiClientFactory apiClientFactory;
 
     @Autowired
     private FieldTypeRegistry fieldTypeRegistry;
@@ -35,7 +35,7 @@ public class SetupController {
      */
     @GetMapping("/status")
     public ApiResponse<Map<String, Object>> getStatus() {
-        List<Credential> credentials = credentialManager.findByType("mingdao_token");
+        List<Credential> credentials = credentialManager.findByType("mingdao_hap");
         boolean configured = !credentials.isEmpty();
         return ApiResponse.ok(Map.of(
                 "configured", configured,
@@ -50,23 +50,29 @@ public class SetupController {
     public ApiResponse<Credential> saveSetup(@RequestBody Map<String, String> request) {
         String name = request.getOrDefault("name", "默认连接");
         String baseUrl = request.get("baseUrl");
-        String apiToken = request.get("apiToken");
+        String appKey = request.get("appKey");
+        String appSecret = request.get("appSecret");
 
         if (baseUrl == null || baseUrl.isBlank()) {
             return ApiResponse.error("实例 URL 不能为空");
         }
-        if (apiToken == null || apiToken.isBlank()) {
-            return ApiResponse.error("API Token 不能为空");
+        if (appKey == null || appKey.isBlank()) {
+            return ApiResponse.error("AppKey 不能为空");
+        }
+        if (appSecret == null || appSecret.isBlank()) {
+            return ApiResponse.error("AppSecret 不能为空");
         }
 
         // 组装凭证属性 JSON
-        String properties = String.format("{\"api_token\":\"%s\",\"base_url\":\"%s\"}",
-                apiToken.replaceAll("\"", "\\\""),
+        String properties = String.format(
+                "{\"app_key\":\"%s\",\"app_secret\":\"%s\",\"base_url\":\"%s\"}",
+                appKey.replaceAll("\"", "\\\""),
+                appSecret.replaceAll("\"", "\\\""),
                 baseUrl.replaceAll("\"", "\\\""));
 
         Credential credential = new Credential();
         credential.setName(name);
-        credential.setType("mingdao_token");
+        credential.setType("mingdao_hap");
         credential.setProperties(properties);
 
         Credential saved = credentialManager.save(credential);
@@ -79,27 +85,31 @@ public class SetupController {
     @PostMapping("/test")
     public ApiResponse<Map<String, Object>> testConnection(@RequestBody Map<String, String> request) {
         String baseUrl = request.get("baseUrl");
-        String apiToken = request.get("apiToken");
+        String appKey = request.get("appKey");
+        String appSecret = request.get("appSecret");
 
-        if (baseUrl == null || baseUrl.isBlank() || apiToken == null || apiToken.isBlank()) {
-            return ApiResponse.error("URL 和 Token 不能为空");
+        if (baseUrl == null || baseUrl.isBlank()) {
+            return ApiResponse.error("URL 不能为空");
+        }
+        if (appKey == null || appKey.isBlank()) {
+            return ApiResponse.error("AppKey 不能为空");
+        }
+        if (appSecret == null || appSecret.isBlank()) {
+            return ApiResponse.error("AppSecret 不能为空");
         }
 
         try {
-            // 临时创建凭证用于测试
-            String properties = String.format("{\"api_token\":\"%s\",\"base_url\":\"%s\"}",
-                    apiToken.replaceAll("\"", "\\\""),
-                    baseUrl.replaceAll("\"", "\\\""));
-            Credential testCred = new Credential("test", "测试", "mingdao_token", properties);
-            credentialManager.save(testCred);
+            // 使用临时客户端测试连接
+            MingdaoApiCall testApi = new MingdaoApiCall(
+                    apiClientFactory.getOrCreateClient("test", baseUrl, appKey, appSecret));
 
             // 尝试调用 API
-            com.fasterxml.jackson.databind.JsonNode result = appApi.listApps();
+            com.fasterxml.jackson.databind.JsonNode result = testApi.listApps();
             int appCount = result.has("data") && result.get("data").isArray()
                     ? result.get("data").size() : 0;
 
-            // 清理测试凭证
-            credentialManager.delete("test");
+            // 清理测试客户端缓存
+            apiClientFactory.removeClient("test");
 
             return ApiResponse.ok(Map.of(
                     "success", true,
@@ -108,8 +118,8 @@ public class SetupController {
                     "fieldTypeCount", fieldTypeRegistry.getAll().size()
             ));
         } catch (Exception e) {
-            // 清理测试凭证
-            try { credentialManager.delete("test"); } catch (Exception ignored) {}
+            // 清理测试客户端缓存
+            apiClientFactory.removeClient("test");
             return ApiResponse.ok(Map.of(
                     "success", false,
                     "message", "连接失败: " + e.getMessage()

@@ -13,8 +13,11 @@ public class MingdaoAgentProperties {
     /** 明道云实例基础 URL */
     private String baseUrl = "https://your-instance.mingdaoyun.cn";
 
-    /** API Token */
-    private String apiToken;
+    /** 应用 Key */
+    private String appKey;
+
+    /** 应用 Secret（用于生成签名） */
+    private String appSecret;
 
     /** HTTP 请求超时（秒） */
     private int connectTimeout = 10;

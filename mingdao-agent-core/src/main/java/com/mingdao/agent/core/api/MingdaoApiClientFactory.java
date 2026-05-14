@@ -30,21 +30,24 @@ public class MingdaoApiClientFactory {
      * 获取默认 API 客户端（使用配置文件中的凭证）
      */
     public MingdaoApiClient getDefaultClient() {
-        return getOrCreateClient("default", defaultProperties.getBaseUrl(), defaultProperties.getApiToken());
+        return getOrCreateClient("default", defaultProperties.getBaseUrl(),
+                defaultProperties.getAppKey(), defaultProperties.getAppSecret());
     }
 
     /**
      * 根据凭证创建或获取 API 客户端
      * @param credentialId 凭证ID
      * @param baseUrl 实例URL
-     * @param apiToken API Token
+     * @param appKey 应用 Key
+     * @param appSecret 应用 Secret
      */
-    public MingdaoApiClient getOrCreateClient(String credentialId, String baseUrl, String apiToken) {
+    public MingdaoApiClient getOrCreateClient(String credentialId, String baseUrl, String appKey, String appSecret) {
         return clientCache.computeIfAbsent(credentialId, id -> {
             log.info("创建新的 API 客户端: credentialId={}, baseUrl={}", id, baseUrl);
             MingdaoAgentProperties props = new MingdaoAgentProperties();
             props.setBaseUrl(baseUrl);
-            props.setApiToken(apiToken);
+            props.setAppKey(appKey);
+            props.setAppSecret(appSecret);
             props.setConnectTimeout(defaultProperties.getConnectTimeout());
             props.setReadTimeout(defaultProperties.getReadTimeout());
             props.setMaxRetries(defaultProperties.getMaxRetries());

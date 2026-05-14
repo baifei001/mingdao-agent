@@ -29,13 +29,21 @@
           </el-input>
           <div class="field-hint">输入你的明道云访问地址，不带末尾斜杠</div>
         </el-form-item>
-        <el-form-item label="API Token">
-          <el-input v-model="form.apiToken" type="password" placeholder="输入明道云 API Token" show-password>
+        <el-form-item label="AppKey">
+          <el-input v-model="form.appKey" placeholder="输入明道云应用 AppKey">
             <template #prefix>
               <el-icon><Key /></el-icon>
             </template>
           </el-input>
-          <div class="field-hint">在明道云后台 → 系统设置 → API Token 中获取</div>
+          <div class="field-hint">在明道云后台 → 系统管理 → 开放接口 中获取</div>
+        </el-form-item>
+        <el-form-item label="AppSecret">
+          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 AppSecret" show-password>
+            <template #prefix>
+              <el-icon><Lock /></el-icon>
+            </template>
+          </el-input>
+          <div class="field-hint">用于生成 API 请求签名，请妥善保管</div>
         </el-form-item>
       </el-form>
     </div>
@@ -108,7 +116,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Link, Key, Loading } from '@element-plus/icons-vue'
+import { Link, Key, Lock, Loading } from '@element-plus/icons-vue'
 import { testConnection, saveSetup, type TestResult } from '@/api/setup'
 import { ElMessage } from 'element-plus'
 
@@ -116,13 +124,13 @@ const visible = defineModel<boolean>({ default: false })
 const emit = defineEmits<{ complete: [] }>()
 
 const currentStep = ref(0)
-const form = ref({ name: '默认连接', baseUrl: '', apiToken: '' })
+const form = ref({ name: '默认连接', baseUrl: '', appKey: '', appSecret: '' })
 const testing = ref(false)
 const testResult = ref<TestResult | null>(null)
 const saving = ref(false)
 
 const canProceed = computed(() => {
-  return form.value.baseUrl.trim() !== '' && form.value.apiToken.trim() !== ''
+  return form.value.baseUrl.trim() !== '' && form.value.appKey.trim() !== '' && form.value.appSecret.trim() !== ''
 })
 
 async function goToTest() {
@@ -132,7 +140,8 @@ async function goToTest() {
   try {
     const res = await testConnection({
       baseUrl: form.value.baseUrl.trim(),
-      apiToken: form.value.apiToken.trim()
+      appKey: form.value.appKey.trim(),
+      appSecret: form.value.appSecret.trim()
     })
     testResult.value = res.data
   } catch (e) {
@@ -148,7 +157,8 @@ async function handleSave() {
     await saveSetup({
       name: form.value.name || '默认连接',
       baseUrl: form.value.baseUrl.trim(),
-      apiToken: form.value.apiToken.trim()
+      appKey: form.value.appKey.trim(),
+      appSecret: form.value.appSecret.trim()
     })
     currentStep.value = 2
     ElMessage.success('配置已保存')

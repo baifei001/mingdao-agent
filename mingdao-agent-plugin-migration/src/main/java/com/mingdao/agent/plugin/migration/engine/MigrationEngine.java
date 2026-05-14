@@ -273,13 +273,14 @@ public class MigrationEngine {
 
         Map<String, String> credProps = credentialManager.resolveCredential(credentialId);
         String baseUrl = credProps.get("base_url");
-        String apiToken = credProps.get("api_token");
+        String appKey = credProps.get("app_key");
+        String appSecret = credProps.get("app_secret");
 
-        if (baseUrl == null || apiToken == null) {
+        if (baseUrl == null || appKey == null || appSecret == null) {
             throw new MingdaoApiException(ErrorCode.CREDENTIAL_ERROR, "凭证配置不完整: " + credentialId);
         }
 
-        return new MingdaoApiCall(apiClientFactory.getOrCreateClient(credentialId, baseUrl, apiToken));
+        return new MingdaoApiCall(apiClientFactory.getOrCreateClient(credentialId, baseUrl, appKey, appSecret));
     }
 
     /**

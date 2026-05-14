@@ -8,7 +8,11 @@ public final class MingdaoApiConst {
     private MingdaoApiConst() {}
 
     public static final String DEFAULT_BASE_URL = "https://your-instance.mingdaoyun.cn";
-    public static final String API_TOKEN_HEADER = "X-Api-Token";
+
+    // 认证头
+    public static final String APP_KEY_HEADER = "App-Key";
+    public static final String TIMESTAMP_HEADER = "Timestamp";
+    public static final String SIGN_HEADER = "Sign";
 
     // App endpoints
     public static final String APP_LIST = "/api/v1/app/list";

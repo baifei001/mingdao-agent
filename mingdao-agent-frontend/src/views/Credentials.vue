@@ -11,7 +11,7 @@
         <el-table-column prop="name" label="名称" width="200" />
         <el-table-column prop="type" label="类型" width="120">
           <template #default="{ row }">
-            <el-tag size="small">{{ row.type === 'mingdao_token' ? '明道云' : row.type }}</el-tag>
+            <el-tag size="small">{{ row.type === 'mingdao_hap' ? '明道云 HAP' : row.type }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="实例 URL" min-width="250">
@@ -19,9 +19,9 @@
             {{ extractBaseUrl(row.properties) }}
           </template>
         </el-table-column>
-        <el-table-column label="API Token" width="160">
+        <el-table-column label="AppKey" width="160">
           <template #default="{ row }">
-            {{ maskToken(extractToken(row.properties)) }}
+            {{ maskToken(extractAppKey(row.properties)) }}
           </template>
         </el-table-column>
         <el-table-column prop="createdAt" label="创建时间" width="180" />
@@ -45,14 +45,17 @@
         </el-form-item>
         <el-form-item label="凭证类型">
           <el-select v-model="form.type" style="width: 100%">
-            <el-option label="明道云 API Token" value="mingdao_token" />
+            <el-option label="明道云 HAP" value="mingdao_hap" />
           </el-select>
         </el-form-item>
         <el-form-item label="明道云实例 URL">
           <el-input v-model="form.baseUrl" placeholder="https://your-instance.mingdaoyun.cn" />
         </el-form-item>
-        <el-form-item label="API Token">
-          <el-input v-model="form.apiToken" type="password" placeholder="输入明道云 API Token" show-password />
+        <el-form-item label="AppKey">
+          <el-input v-model="form.appKey" placeholder="输入明道云应用 AppKey" />
+        </el-form-item>
+        <el-form-item label="AppSecret">
+          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 AppSecret" show-password />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -74,7 +77,7 @@ const loading = computed(() => credentialStore.loading)
 
 const dialogVisible = ref(false)
 const editingId = ref('')
-const form = ref({ name: '', type: 'mingdao_token', baseUrl: '', apiToken: '' })
+const form = ref({ name: '', type: 'mingdao_hap', baseUrl: '', appKey: '', appSecret: '' })
 
 function extractBaseUrl(props?: string): string {
   if (!props) return '-'
@@ -84,11 +87,11 @@ function extractBaseUrl(props?: string): string {
   } catch { return '-' }
 }
 
-function extractToken(props?: string): string {
+function extractAppKey(props?: string): string {
   if (!props) return ''
   try {
     const obj = JSON.parse(props)
-    return obj.api_token || ''
+    return obj.app_key || ''
   } catch { return '' }
 }
 
@@ -101,17 +104,26 @@ function maskToken(token: string): string {
 function showDialog(row?: any) {
   if (row) {
     editingId.value = row.id
+    const props = parseProperties(row.properties)
     form.value = {
       name: row.name,
       type: row.type,
-      baseUrl: extractBaseUrl(row.properties),
-      apiToken: extractToken(row.properties)
+      baseUrl: props.base_url || '',
+      appKey: props.app_key || '',
+      appSecret: props.app_secret || ''
     }
   } else {
     editingId.value = ''
-    form.value = { name: '', type: 'mingdao_token', baseUrl: '', apiToken: '' }
+    form.value = { name: '', type: 'mingdao_hap', baseUrl: '', appKey: '', appSecret: '' }
   }
   dialogVisible.value = true
+}
+
+function parseProperties(props?: string): Record<string, string> {
+  if (!props) return {}
+  try {
+    return JSON.parse(props)
+  } catch { return {} }
 }
 
 async function handleSave() {
@@ -123,14 +135,19 @@ async function handleSave() {
     ElMessage.warning('请输入实例 URL')
     return
   }
-  if (!form.value.apiToken) {
-    ElMessage.warning('请输入 API Token')
+  if (!form.value.appKey) {
+    ElMessage.warning('请输入 AppKey')
+    return
+  }
+  if (!form.value.appSecret) {
+    ElMessage.warning('请输入 AppSecret')
     return
   }
 
   // 组装 JSON 属性
   const properties = JSON.stringify({
-    api_token: form.value.apiToken,
+    app_key: form.value.appKey,
+    app_secret: form.value.appSecret,
     base_url: form.value.baseUrl
   })
 

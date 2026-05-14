@@ -77,14 +77,14 @@ const detailVisible = ref(false)
 const detail = ref<MigrationHistory | null>(null)
 const logs = ref<any[]>([])
 
-function getStatusType(status: string) {
-  const map: Record<string, string> = {
+function getStatusType(status: string): 'success' | 'danger' | 'warning' | 'info' | undefined {
+  const map: Record<string, 'success' | 'danger' | 'warning' | 'info'> = {
     'COMPLETED': 'success',
     'FAILED': 'danger',
-    'EXECUTING': '',
+    'EXECUTING': 'warning',
     'INIT': 'info'
   }
-  return map[status] || 'info'
+  return map[status]
 }
 
 function getStatusText(status: string) {
