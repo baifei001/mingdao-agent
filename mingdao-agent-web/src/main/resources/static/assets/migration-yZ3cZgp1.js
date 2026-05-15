@@ -1,0 +1,1 @@
+import{O as i}from"./index-DtPp_PBR.js";function n(t){return i.post("/migration/field-mapping",t)}function o(t){return i.post("/migration/execute",t)}function e(){return i.get("/migration/history")}function g(t){return i.get(`/migration/history/${t}`)}function a(t){return i.get(`/migration/history/${t}/logs`)}export{e as a,g as b,a as c,o as e,n as g};

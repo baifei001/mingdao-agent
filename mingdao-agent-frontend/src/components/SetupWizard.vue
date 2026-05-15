@@ -22,12 +22,20 @@
           <el-input v-model="form.name" placeholder="例如：生产环境、测试环境" />
         </el-form-item>
         <el-form-item label="明道云实例 URL">
-          <el-input v-model="form.baseUrl" placeholder="https://your-instance.mingdaoyun.cn">
+          <el-input v-model="form.baseUrl" placeholder="例如：https://your-company.mingdaoyun.cn">
             <template #prefix>
               <el-icon><Link /></el-icon>
             </template>
           </el-input>
-          <div class="field-hint">输入你的明道云访问地址，不带末尾斜杠</div>
+          <div class="field-hint">
+            <p>输入你的明道云访问地址，不带末尾斜杠</p>
+            <p style="color: #e6a23c; margin-top: 4px;">
+              注意：不要填写 www.mingdao.com（那是官网），请填写你自己企业的实例地址
+            </p>
+            <p style="color: #909399; margin-top: 2px;">
+              例如：https://acme.mingdaoyun.cn 或 https://your-domain.com
+            </p>
+          </div>
         </el-form-item>
         <el-form-item label="AppKey">
           <el-input v-model="form.appKey" placeholder="输入明道云应用 AppKey">
