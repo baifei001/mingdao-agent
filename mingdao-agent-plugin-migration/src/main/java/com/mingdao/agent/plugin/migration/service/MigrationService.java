@@ -34,6 +34,7 @@ public class MigrationService {
         dto.setStatus(rs.getString("status"));
         dto.setTotalTables(rs.getInt("total_tables"));
         dto.setCompletedTables(rs.getInt("completed_tables"));
+        dto.setErrorMessage(rs.getString("error_message"));
         dto.setCreatedAt(rs.getTimestamp("created_at") != null
                 ? rs.getTimestamp("created_at").toLocalDateTime() : null);
         return dto;

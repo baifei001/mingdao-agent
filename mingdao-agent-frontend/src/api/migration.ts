@@ -7,6 +7,7 @@ export interface MigrationRequest {
   targetCredentialId: string
   targetAppName?: string
   createNewApp?: boolean
+  selectedWorksheets?: string[] // 选中的工作表ID列表
 }
 
 export interface TablePlan {
@@ -33,6 +34,14 @@ export interface MigrationPlan {
   sourceAppName: string
   tables: TablePlan[]
   totalFields: number
+  referencedWorksheets?: ReferencedWorksheet[]
+}
+
+export interface ReferencedWorksheet {
+  worksheetId: string
+  worksheetName: string
+  referencedBy: string[]
+  reason: string
 }
 
 export interface FieldMapping {
@@ -105,4 +114,16 @@ export function getMigrationHistoryDetail(taskId: number) {
 
 export function getMigrationLogs(taskId: number) {
   return request.get<any, { code: number; data: any[] }>(`/migration/history/${taskId}/logs`)
+}
+
+export function getAppInfo(credentialId: string) {
+  return request.get<any, { code: number; data: { appId: string; name: string; description: string } }>('/migration/app-info', { params: { credentialId } })
+}
+
+export function getWorksheets(credentialId: string) {
+  return request.get<any, { code: number; data: Array<{ worksheetId: string; name: string }> }>('/migration/worksheets', { params: { credentialId } })
+}
+
+export function deleteWorksheet(worksheetId: string, credentialId: string) {
+  return request.delete(`/migration/worksheets/${worksheetId}`, { params: { credentialId } })
 }

@@ -7,35 +7,36 @@ public final class MingdaoApiConst {
 
     private MingdaoApiConst() {}
 
-    public static final String DEFAULT_BASE_URL = "https://your-instance.mingdaoyun.cn";
+    public static final String DEFAULT_BASE_URL = "https://api.mingdao.com";
 
     // 认证头
-    public static final String APP_KEY_HEADER = "App-Key";
-    public static final String TIMESTAMP_HEADER = "Timestamp";
-    public static final String SIGN_HEADER = "Sign";
+    public static final String APP_KEY_HEADER = "HAP-Appkey";
+    public static final String SIGN_HEADER = "HAP-Sign";
 
-    // App endpoints
-    public static final String APP_LIST = "/api/v1/app/list";
-    public static final String APP_DETAIL = "/api/v1/app/%s";
+    // App endpoints (V3)
+    public static final String APP_LIST = "/v3/app";
+    public static final String APP_INFO = "/v3/app";
+    public static final String APP_DETAIL = "/v3/app/%s";
+    public static final String WORKSHEET_LIST = "/v3/app/worksheets/list";
+    public static final String WORKSHEET_DETAIL = "/v3/app/worksheets/%s";
+    public static final String WORKSHEET_CREATE = "/v3/app/worksheets";
+    public static final String WORKSHEET_UPDATE = "/v3/app/worksheets/%s";
+    public static final String WORKSHEET_DELETE = "/v3/app/worksheets/%s";
 
-    // Worksheet endpoints
-    public static final String WORKSHEET_LIST = "/api/v1/app/%s/worksheets";
-    public static final String WORKSHEET_DETAIL = "/api/v1/worksheet/%s";
-    public static final String WORKSHEET_CREATE = "/api/v1/worksheet";
-    public static final String WORKSHEET_DELETE = "/api/v1/worksheet/%s";
+    // Field endpoints (V3)
+    public static final String FIELD_LIST = "/v3/app/worksheets/%s/fields";
+    public static final String FIELD_CREATE = "/v3/app/worksheets/%s/fields";
+    public static final String FIELD_UPDATE = "/v3/app/worksheets/%s/fields/%s";
+    public static final String FIELD_DELETE = "/v3/app/worksheets/%s/fields/%s";
 
-    // Field endpoints
-    public static final String FIELD_LIST = "/api/v1/worksheet/%s/fields";
-    public static final String FIELD_CREATE = "/api/v1/worksheet/%s/field";
-    public static final String FIELD_UPDATE = "/api/v1/worksheet/%s/field/%s";
-    public static final String FIELD_DELETE = "/api/v1/worksheet/%s/field/%s";
+    // View endpoints (V3)
+    public static final String VIEW_LIST = "/v3/app/worksheets/%s/views";
+    public static final String VIEW_DETAIL = "/v3/app/views/%s";
 
-    // View endpoints
-    public static final String VIEW_LIST = "/api/v1/worksheet/%s/views";
-    public static final String VIEW_DETAIL = "/api/v1/view/%s";
-
-    // Record endpoints
-    public static final String RECORD_LIST = "/api/v1/worksheet/%s/records";
-    public static final String RECORD_CREATE = "/api/v1/worksheet/%s/record";
-    public static final String RECORD_BATCH_CREATE = "/api/v1/worksheet/%s/records";
+    // Record endpoints (V3)
+    public static final String RECORD_LIST = "/v3/app/worksheets/%s/rows/list";
+    public static final String RECORD_DETAIL = "/v3/app/worksheets/%s/rows/%s";
+    public static final String RECORD_CREATE = "/v3/app/worksheets/%s/rows";
+    public static final String RECORD_BATCH = "/v3/app/worksheets/%s/rows/batch";
+    public static final String RECORD_BATCH_CREATE = "/v3/app/worksheets/%s/rows/batch";
 }

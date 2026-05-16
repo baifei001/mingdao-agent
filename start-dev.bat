@@ -1,9 +1,8 @@
 @echo off
-chcp 65001 >nul
 setlocal enabledelayedexpansion
 
-REM 明道云 Agent 开发模式一键启动脚本 (Windows)
-REM 同时启动后端 (Spring Boot) 和前端 (Vite dev server)
+REM Mingdao Agent Development Mode Startup Script (Windows)
+REM Starts both backend (Spring Boot) and frontend (Vite dev server)
 
 set PROJECT_ROOT=%~dp0
 set FRONTEND_DIR=%PROJECT_ROOT%mingdao-agent-frontend
@@ -11,64 +10,64 @@ set BACKEND_PORT=8080
 set FRONTEND_PORT=5173
 
 echo ========================================
-echo     明道云 Agent 开发环境启动
+echo    Mingdao Agent Development Startup
 echo ========================================
 echo.
 
-REM 步骤1：检查并安装前端依赖
-echo [1/4] 检查前端依赖...
+REM Step 1: Check and install frontend dependencies
+echo [1/4] Checking frontend dependencies...
 cd /d "%FRONTEND_DIR%"
 if not exist "node_modules" (
-    echo   首次运行，安装依赖...
+    echo   First run, installing dependencies...
     call npm install --silent
 ) else (
-    echo   依赖已安装
+    echo   Dependencies installed
 )
 
-REM 步骤2：启动后端
-echo [2/4] 启动后端服务 (端口 %BACKEND_PORT%)...
+REM Step 2: Start backend
+echo [2/4] Starting backend service (port %BACKEND_PORT%)...
 cd /d "%PROJECT_ROOT%"
-start "MingdaoAgent-Backend" cmd /c "mvn spring-boot:run -pl mingdao-agent-web -q"
+start "MingdaoAgent-Backend" cmd /k "mvn spring-boot:run -pl mingdao-agent-web -q"
 
-REM 等待后端启动
-echo   等待后端启动...
+REM Wait for backend to start
+echo   Waiting for backend to start...
 set /a count=0
 :wait_backend
 if !count! geq 30 (
-    echo   后端启动超时，请检查日志
+    echo   Backend startup timeout, please check logs
     goto :end
 )
 timeout /t 1 /nobreak >nul
 set /a count+=1
 curl -s "http://localhost:%BACKEND_PORT%/api/v1/health" >nul 2>&1
 if errorlevel 1 goto :wait_backend
-echo   后端启动成功
+echo   Backend started successfully
 
-REM 步骤3：启动前端
-echo [3/4] 启动前端开发服务器 (端口 %FRONTEND_PORT%)...
+REM Step 3: Start frontend
+echo [3/4] Starting frontend dev server (port %FRONTEND_PORT%)...
 cd /d "%FRONTEND_DIR%"
-start "MingdaoAgent-Frontend" cmd /c "npm run dev"
+start "MingdaoAgent-Frontend" cmd /k "npm run dev"
 timeout /t 3 /nobreak >nul
-echo   前端启动成功
+echo   Frontend started successfully
 
-REM 步骤4：显示访问信息
+REM Step 4: Display access information
 echo.
-echo [4/4] 服务已启动
+echo [4/4] Services are running
 echo.
 echo ========================================
-echo   后端 API:  http://localhost:%BACKEND_PORT%
-echo   API 文档:  http://localhost:%BACKEND_PORT%/swagger-ui.html
-echo   前端界面:  http://localhost:%FRONTEND_PORT%
+echo   Backend API:  http://localhost:%BACKEND_PORT%
+echo   API Docs:     http://localhost:%BACKEND_PORT%/swagger-ui.html
+echo   Frontend:     http://localhost:%FRONTEND_PORT%
 echo ========================================
 echo.
-echo 按任意键停止所有服务...
+echo Press any key to stop all services...
 pause >nul
 
-REM 停止服务
-echo 正在停止服务...
+REM Stop services
+echo Stopping services...
 taskkill /FI "WINDOWTITLE eq MingdaoAgent-Backend*" /F >nul 2>&1
 taskkill /FI "WINDOWTITLE eq MingdaoAgent-Frontend*" /F >nul 2>&1
-echo 服务已停止
+echo Services stopped
 
 :end
 cd /d "%PROJECT_ROOT%"

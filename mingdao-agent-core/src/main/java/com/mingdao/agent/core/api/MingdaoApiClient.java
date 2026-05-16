@@ -135,9 +135,9 @@ public class MingdaoApiClient {
                 );
             }
             JsonNode jsonNode = objectMapper.readTree(body);
-            // 检查明道云 API 业务错误码
-            if (jsonNode.has("code") && jsonNode.get("code").asInt() != 0) {
-                String msg = jsonNode.has("msg") ? jsonNode.get("msg").asText() : "Unknown API error";
+            // 检查明道云 API 业务错误码 - 使用 success 字段
+            if (jsonNode.has("success") && !jsonNode.get("success").asBoolean()) {
+                String msg = jsonNode.has("error_msg") ? jsonNode.get("error_msg").asText() : "Unknown API error";
                 throw new MingdaoApiException(ErrorCode.MINGDAO_API_ERROR, msg, response.code(), body);
             }
             return jsonNode;

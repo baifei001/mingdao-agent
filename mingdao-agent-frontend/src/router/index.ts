@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '迁移历史' }
       },
       {
+        path: 'migration/delete',
+        name: 'DeleteWorksheet',
+        component: () => import('@/plugins/migration/views/DeleteWorksheet.vue'),
+        meta: { title: '删除工作表' }
+      },
+      {
         path: 'credentials',
         name: 'Credentials',
         component: () => import('@/views/Credentials.vue'),

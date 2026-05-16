@@ -19,6 +19,10 @@
           <el-icon><Clock /></el-icon>
           <span>迁移历史</span>
         </el-menu-item>
+        <el-menu-item index="/migration/delete">
+          <el-icon><Delete /></el-icon>
+          <span>删除工作表</span>
+        </el-menu-item>
         <el-menu-item index="/credentials">
           <el-icon><Key /></el-icon>
           <span>凭证管理</span>
@@ -46,7 +50,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { Document, Clock, Key, Setting } from '@element-plus/icons-vue'
+import { Document, Clock, Key, Setting, Delete } from '@element-plus/icons-vue'
 import SetupWizard from '@/components/SetupWizard.vue'
 
 const route = useRoute()

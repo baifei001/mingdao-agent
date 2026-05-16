@@ -24,11 +24,12 @@ public class MingdaoApiCall {
     }
 
     public JsonNode getApp(String appId) throws MingdaoApiException {
-        return client.get(String.format(MingdaoApiConst.APP_DETAIL, appId), null);
+        // 明道云V3 API的 /v3/app 端点返回当前AppKey对应的应用信息，不需要appId参数
+        return client.get(MingdaoApiConst.APP_INFO, null);
     }
 
     public JsonNode listWorksheets(String appId) throws MingdaoApiException {
-        return client.get(String.format(MingdaoApiConst.WORKSHEET_LIST, appId), null);
+        return client.post(MingdaoApiConst.WORKSHEET_LIST, new java.util.HashMap<>());
     }
 
     // ==================== 工作表管理 ====================
@@ -39,6 +40,10 @@ public class MingdaoApiCall {
 
     public JsonNode createWorksheet(JsonNode worksheetData) throws MingdaoApiException {
         return client.post(MingdaoApiConst.WORKSHEET_CREATE, worksheetData);
+    }
+
+    public JsonNode updateWorksheet(String worksheetId, JsonNode worksheetData) throws MingdaoApiException {
+        return client.put(String.format(MingdaoApiConst.WORKSHEET_UPDATE, worksheetId), worksheetData);
     }
 
     public JsonNode deleteWorksheet(String worksheetId) throws MingdaoApiException {
@@ -52,7 +57,8 @@ public class MingdaoApiCall {
     }
 
     public JsonNode createField(String worksheetId, JsonNode fieldData) throws MingdaoApiException {
-        return client.post(String.format(MingdaoApiConst.FIELD_CREATE, worksheetId), fieldData);
+        // 明道云 V3 API 使用 PUT 方法创建字段
+        return client.put(String.format(MingdaoApiConst.FIELD_CREATE, worksheetId), fieldData);
     }
 
     public JsonNode updateField(String worksheetId, String fieldId, JsonNode fieldData) throws MingdaoApiException {

@@ -13,6 +13,7 @@ public class TableMappingDto {
     private String sourceWorksheetId;
     private String sourceWorksheetName;
     private String targetWorksheetName;
+    private String targetWorksheetId; // 迁移后创建的目标工作表ID
     private boolean selected;
     private List<FieldMapping> fieldMappings;
     private boolean hasConflicts;

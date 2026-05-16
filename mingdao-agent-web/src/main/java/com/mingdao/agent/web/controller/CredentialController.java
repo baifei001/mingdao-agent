@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 凭证管理 REST 控制器
@@ -19,14 +21,47 @@ public class CredentialController {
     private CredentialManager credentialManager;
 
     @GetMapping
-    public ApiResponse<List<Credential>> list() {
-        return ApiResponse.ok(credentialManager.findAll());
+    public ApiResponse<List<Map<String, Object>>> list() {
+        List<Credential> credentials = credentialManager.findAll();
+        // 解密properties字段以便前端显示
+        List<Map<String, Object>> result = credentials.stream().map(cred -> {
+            Map<String, Object> map = new java.util.HashMap<>();
+            map.put("id", cred.getId());
+            map.put("name", cred.getName());
+            map.put("type", cred.getType());
+            map.put("createdAt", cred.getCreatedAt());
+            map.put("updatedAt", cred.getUpdatedAt());
+            // 解密properties
+            try {
+                Map<String, String> props = credentialManager.resolveCredential(cred.getId());
+                map.put("properties", props);
+            } catch (Exception e) {
+                map.put("properties", "{}");
+            }
+            return map;
+        }).collect(Collectors.toList());
+        return ApiResponse.ok(result);
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Credential> getById(@PathVariable String id) {
+    public ApiResponse<Map<String, Object>> getById(@PathVariable("id") String id) {
         return credentialManager.findById(id)
-                .map(ApiResponse::ok)
+                .map(cred -> {
+                    Map<String, Object> map = new java.util.HashMap<>();
+                    map.put("id", cred.getId());
+                    map.put("name", cred.getName());
+                    map.put("type", cred.getType());
+                    map.put("createdAt", cred.getCreatedAt());
+                    map.put("updatedAt", cred.getUpdatedAt());
+                    // 解密properties
+                    try {
+                        Map<String, String> props = credentialManager.resolveCredential(cred.getId());
+                        map.put("properties", props);
+                    } catch (Exception e) {
+                        map.put("properties", "{}");
+                    }
+                    return ApiResponse.ok(map);
+                })
                 .orElse(ApiResponse.error("凭证不存在: " + id));
     }
 
@@ -36,13 +71,13 @@ public class CredentialController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Credential> update(@PathVariable String id, @RequestBody Credential credential) {
+    public ApiResponse<Credential> update(@PathVariable("id") String id, @RequestBody Credential credential) {
         credential.setId(id);
         return ApiResponse.ok(credentialManager.save(credential));
     }
 
     @DeleteMapping("/{id}")
-    public ApiResponse<Void> delete(@PathVariable String id) {
+    public ApiResponse<Void> delete(@PathVariable("id") String id) {
         credentialManager.delete(id);
         return ApiResponse.ok();
     }

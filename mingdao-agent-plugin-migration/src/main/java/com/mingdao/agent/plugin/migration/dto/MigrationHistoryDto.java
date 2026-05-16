@@ -18,6 +18,7 @@ public class MigrationHistoryDto {
     private String status;
     private int totalTables;
     private int completedTables;
+    private String errorMessage;
     private LocalDateTime createdAt;
     private List<Map<String, Object>> logs;
 }

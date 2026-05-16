@@ -4,6 +4,10 @@ import com.mingdao.agent.common.constant.ApiPaths;
 import com.mingdao.agent.common.dto.ApiResponse;
 import com.mingdao.agent.common.enums.ErrorCode;
 import com.mingdao.agent.common.exception.BusinessException;
+import com.mingdao.agent.core.api.MingdaoApiClientFactory;
+import com.mingdao.agent.core.api.MingdaoApiCall;
+import com.mingdao.agent.core.credential.Credential;
+import com.mingdao.agent.core.credential.CredentialManager;
 import com.mingdao.agent.plugin.migration.dto.*;
 import com.mingdao.agent.plugin.migration.engine.MigrationEngine;
 import com.mingdao.agent.plugin.migration.engine.MigrationProgressTracker;
@@ -56,6 +60,12 @@ public class MigrationPlugin implements Plugin {
     @Autowired
     private MigrationProgressTracker progressTracker;
 
+    @Autowired
+    private CredentialManager credentialManager;
+
+    @Autowired
+    private MingdaoApiClientFactory apiClientFactory;
+
     @Override
     public String getPluginId() {
         return "migration";
@@ -106,6 +116,66 @@ public class MigrationPlugin implements Plugin {
     // ==================== REST API ====================
 
     /**
+     * 获取当前凭证对应的应用信息
+     * 注意：明道云V3 API是应用级别的，每个AppKey对应一个特定应用
+     */
+    @GetMapping("/app-info")
+    public ApiResponse<Map<String, Object>> getAppInfo(@RequestParam("credentialId") String credentialId) {
+        Credential credential = credentialManager.findById(credentialId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CREDENTIAL_NOT_FOUND));
+
+        Map<String, String> props = credentialManager.resolveCredential(credentialId);
+        MingdaoApiCall apiCall = new MingdaoApiCall(
+                apiClientFactory.getOrCreateClient(credentialId, props.get("base_url"), props.get("app_key"), props.get("app_secret")));
+
+        try {
+            com.fasterxml.jackson.databind.JsonNode result = apiCall.listApps();
+            Map<String, Object> appInfo = new java.util.HashMap<>();
+            // 解析应用信息
+            if (result.has("data")) {
+                com.fasterxml.jackson.databind.JsonNode data = result.get("data");
+                appInfo.put("appId", data.has("appId") ? data.get("appId").asText() : "");
+                appInfo.put("name", data.has("name") ? data.get("name").asText() : "未知应用");
+                appInfo.put("description", data.has("description") ? data.get("description").asText() : "");
+            }
+            return ApiResponse.ok(appInfo);
+        } catch (Exception e) {
+            log.error("获取应用信息失败", e);
+            throw new BusinessException(ErrorCode.MINGDAO_API_ERROR, "获取应用信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取工作表列表
+     */
+    @GetMapping("/worksheets")
+    public ApiResponse<List<Map<String, Object>>> getWorksheets(@RequestParam("credentialId") String credentialId) {
+        Credential credential = credentialManager.findById(credentialId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CREDENTIAL_NOT_FOUND));
+
+        Map<String, String> props = credentialManager.resolveCredential(credentialId);
+        MingdaoApiCall apiCall = new MingdaoApiCall(
+                apiClientFactory.getOrCreateClient(credentialId, props.get("base_url"), props.get("app_key"), props.get("app_secret")));
+
+        try {
+            com.fasterxml.jackson.databind.JsonNode result = apiCall.listWorksheets(credentialId);
+            List<Map<String, Object>> worksheets = new java.util.ArrayList<>();
+            if (result.has("data") && result.get("data").isArray()) {
+                for (com.fasterxml.jackson.databind.JsonNode ws : result.get("data")) {
+                    Map<String, Object> wsInfo = new java.util.HashMap<>();
+                    wsInfo.put("worksheetId", ws.has("id") ? ws.get("id").asText() : "");
+                    wsInfo.put("name", ws.has("name") ? ws.get("name").asText() : "未知工作表");
+                    worksheets.add(wsInfo);
+                }
+            }
+            return ApiResponse.ok(worksheets);
+        } catch (Exception e) {
+            log.error("获取工作表列表失败", e);
+            throw new BusinessException(ErrorCode.MINGDAO_API_ERROR, "获取工作表列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 分析源应用的工作表结构
      */
     @PostMapping("/analyze")
@@ -137,7 +207,7 @@ public class MigrationPlugin implements Plugin {
      * 获取迁移状态
      */
     @GetMapping("/{taskId}/status")
-    public ApiResponse<MigrationStatusDto> getStatus(@PathVariable Long taskId) {
+    public ApiResponse<MigrationStatusDto> getStatus(@PathVariable("taskId") Long taskId) {
         MigrationTask task = migrationEngine.getTask(taskId);
         return ApiResponse.ok(MigrationStatusDto.fromTask(task));
     }
@@ -146,7 +216,7 @@ public class MigrationPlugin implements Plugin {
      * 取消迁移
      */
     @PostMapping("/{taskId}/cancel")
-    public ApiResponse<Void> cancelMigration(@PathVariable Long taskId) {
+    public ApiResponse<Void> cancelMigration(@PathVariable("taskId") Long taskId) {
         migrationEngine.cancelTask(taskId);
         return ApiResponse.ok();
     }
@@ -155,7 +225,7 @@ public class MigrationPlugin implements Plugin {
      * 迁移进度 SSE 推送
      */
     @GetMapping(value = "/progress/{taskId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter getProgress(@PathVariable Long taskId) {
+    public SseEmitter getProgress(@PathVariable("taskId") Long taskId) {
         return progressTracker.subscribe(taskId);
     }
 
@@ -172,7 +242,7 @@ public class MigrationPlugin implements Plugin {
      * 迁移历史详情
      */
     @GetMapping("/history/{taskId}")
-    public ApiResponse<MigrationHistoryDto> getHistoryDetail(@PathVariable Long taskId) {
+    public ApiResponse<MigrationHistoryDto> getHistoryDetail(@PathVariable("taskId") Long taskId) {
         MigrationHistoryDto detail = migrationService.getHistoryDetail(taskId);
         return ApiResponse.ok(detail);
     }
@@ -181,8 +251,35 @@ public class MigrationPlugin implements Plugin {
      * 获取迁移日志
      */
     @GetMapping("/history/{taskId}/logs")
-    public ApiResponse<List<Map<String, Object>>> getMigrationLogs(@PathVariable Long taskId) {
+    public ApiResponse<List<Map<String, Object>>> getMigrationLogs(@PathVariable("taskId") Long taskId) {
         List<Map<String, Object>> logs = migrationService.getMigrationLogs(taskId);
         return ApiResponse.ok(logs);
+    }
+
+    // ==================== 工作表删除 ====================
+
+    /**
+     * 删除工作表
+     */
+    @DeleteMapping("/worksheets/{worksheetId}")
+    public ApiResponse<Void> deleteWorksheet(
+            @PathVariable("worksheetId") String worksheetId,
+            @RequestParam("credentialId") String credentialId) {
+        log.info("删除工作表: worksheetId={}", worksheetId);
+
+        Credential credential = credentialManager.findById(credentialId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CREDENTIAL_NOT_FOUND));
+
+        Map<String, String> props = credentialManager.resolveCredential(credentialId);
+        MingdaoApiCall apiCall = new MingdaoApiCall(
+                apiClientFactory.getOrCreateClient(credentialId, props.get("base_url"), props.get("app_key"), props.get("app_secret")));
+
+        try {
+            apiCall.deleteWorksheet(worksheetId);
+            return ApiResponse.ok();
+        } catch (Exception e) {
+            log.error("删除工作表失败: {}", worksheetId, e);
+            throw new BusinessException(ErrorCode.MINGDAO_API_ERROR, "删除工作表失败: " + e.getMessage());
+        }
     }
 }

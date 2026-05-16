@@ -12,6 +12,7 @@ public class FieldMapping {
     private int targetFieldType;
     private boolean skipped;
     private String targetFieldId; // 迁移后生成的目标字段ID
+    private String note; // 字段映射备注（跳过原因等）
 
     public FieldMapping() {}
 
@@ -37,4 +38,6 @@ public class FieldMapping {
     public void setSkipped(boolean skipped) { this.skipped = skipped; }
     public String getTargetFieldId() { return targetFieldId; }
     public void setTargetFieldId(String targetFieldId) { this.targetFieldId = targetFieldId; }
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
 }

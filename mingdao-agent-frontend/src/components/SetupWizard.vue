@@ -22,18 +22,15 @@
           <el-input v-model="form.name" placeholder="例如：生产环境、测试环境" />
         </el-form-item>
         <el-form-item label="明道云实例 URL">
-          <el-input v-model="form.baseUrl" placeholder="例如：https://your-company.mingdaoyun.cn">
+          <el-input v-model="form.baseUrl" placeholder="https://api.mingdao.com">
             <template #prefix>
               <el-icon><Link /></el-icon>
             </template>
           </el-input>
           <div class="field-hint">
-            <p>输入你的明道云访问地址，不带末尾斜杠</p>
-            <p style="color: #e6a23c; margin-top: 4px;">
-              注意：不要填写 www.mingdao.com（那是官网），请填写你自己企业的实例地址
-            </p>
-            <p style="color: #909399; margin-top: 2px;">
-              例如：https://acme.mingdaoyun.cn 或 https://your-domain.com
+            <p>SaaS 用户直接填写：<strong>https://api.mingdao.com</strong></p>
+            <p style="color: #909399; margin-top: 4px;">
+              私有部署用户请填写自己的实例地址，例如：https://your-domain.com
             </p>
           </div>
         </el-form-item>
@@ -45,13 +42,13 @@
           </el-input>
           <div class="field-hint">在明道云后台 → 系统管理 → 开放接口 中获取</div>
         </el-form-item>
-        <el-form-item label="AppSecret">
-          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 AppSecret" show-password>
+        <el-form-item label="Sign">
+          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 Sign" show-password>
             <template #prefix>
               <el-icon><Lock /></el-icon>
             </template>
           </el-input>
-          <div class="field-hint">用于生成 API 请求签名，请妥善保管</div>
+          <div class="field-hint">在明道云后台 → 系统管理 → 开放接口 中获取</div>
         </el-form-item>
       </el-form>
     </div>

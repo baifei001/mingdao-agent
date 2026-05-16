@@ -49,13 +49,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="明道云实例 URL">
-          <el-input v-model="form.baseUrl" placeholder="https://your-instance.mingdaoyun.cn" />
+          <el-input v-model="form.baseUrl" placeholder="https://api.mingdao.com" />
         </el-form-item>
         <el-form-item label="AppKey">
           <el-input v-model="form.appKey" placeholder="输入明道云应用 AppKey" />
         </el-form-item>
-        <el-form-item label="AppSecret">
-          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 AppSecret" show-password />
+        <el-form-item label="Sign">
+          <el-input v-model="form.appSecret" type="password" placeholder="输入明道云应用 Sign" show-password />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -79,16 +79,18 @@ const dialogVisible = ref(false)
 const editingId = ref('')
 const form = ref({ name: '', type: 'mingdao_hap', baseUrl: '', appKey: '', appSecret: '' })
 
-function extractBaseUrl(props?: string): string {
+function extractBaseUrl(props?: any): string {
   if (!props) return '-'
+  if (typeof props === 'object') return props.base_url || '-'
   try {
     const obj = JSON.parse(props)
     return obj.base_url || '-'
   } catch { return '-' }
 }
 
-function extractAppKey(props?: string): string {
+function extractAppKey(props?: any): string {
   if (!props) return ''
+  if (typeof props === 'object') return props.app_key || ''
   try {
     const obj = JSON.parse(props)
     return obj.app_key || ''
@@ -119,8 +121,9 @@ function showDialog(row?: any) {
   dialogVisible.value = true
 }
 
-function parseProperties(props?: string): Record<string, string> {
+function parseProperties(props?: any): Record<string, string> {
   if (!props) return {}
+  if (typeof props === 'object') return props
   try {
     return JSON.parse(props)
   } catch { return {} }
@@ -140,7 +143,7 @@ async function handleSave() {
     return
   }
   if (!form.value.appSecret) {
-    ElMessage.warning('请输入 AppSecret')
+    ElMessage.warning('请输入 Sign')
     return
   }
 

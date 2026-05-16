@@ -10,8 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -34,7 +36,20 @@ public class FieldMappingService {
         MigrationPlanDto plan = schemaAnalyzer.analyzeSourceApp(request);
         List<TableMappingDto> mappings = new ArrayList<>();
 
+        // 构建选中的工作表ID集合（包括用户选择的和引用的）
+        Set<String> selectedWorksheetIds = new HashSet<>();
+        if (request.getSelectedWorksheets() != null) {
+            selectedWorksheetIds.addAll(request.getSelectedWorksheets());
+        }
+
         for (MigrationPlanDto.TablePlanDto table : plan.getTables()) {
+            // 如果指定了选中的工作表，只处理选中的
+            if (request.getSelectedWorksheets() != null && !request.getSelectedWorksheets().isEmpty()) {
+                if (!request.getSelectedWorksheets().contains(table.getWorksheetId())) {
+                    continue;
+                }
+            }
+
             TableMappingDto tableMapping = new TableMappingDto();
             tableMapping.setSourceWorksheetId(table.getWorksheetId());
             tableMapping.setSourceWorksheetName(table.getWorksheetName());
@@ -60,7 +75,16 @@ public class FieldMappingService {
                 // 检查字段类型兼容性
                 if (!fieldTypeRegistry.isCompatible(field.getFieldType(), field.getFieldType())) {
                     mapping.setSkipped(true);
+                    mapping.setNote("字段类型不支持创建");
                     hasConflicts = true;
+                }
+
+                // 检查关联字段是否指向未选中的工作表
+                if (field.getFieldType() == 29 && field.getNote() != null) {
+                    // 关联表字段，需要检查目标工作表是否在选中列表中
+                    if (field.getNote().contains("关联") && !selectedWorksheetIds.isEmpty()) {
+                        mapping.setNote("关联表字段 - 目标表可能未被选中，关联关系可能丢失");
+                    }
                 }
 
                 fieldMappings.add(mapping);
@@ -75,9 +99,11 @@ public class FieldMappingService {
     }
 
     /**
-     * 判断是否为系统字段
+     * 判断是否为系统字段（API不允许创建的字段类型）
      */
     private boolean isSystemField(int fieldType) {
-        return fieldType >= 22 && fieldType <= 26;
+        // 以下类型在 HAP API 中不允许创建：Formula, Concatenate, AutoNumber, Lookup, Rollup, DateFormula, FunctionFormula
+        return fieldType == 31 || fieldType == 32 || fieldType == 33 || fieldType == 30
+                || fieldType == 37 || fieldType == 38 || fieldType == 53;
     }
 }
